@@ -112,6 +112,23 @@ locals {
   }
 
   default_specified_domains = values(local.resolved_custom_domains)
+
+  # AWS VPC Lattice enforces a 40-character limit on Resource Gateway and Resource Configuration names
+  short_project = length(split("-", var.project_name)) > 1 ? join("", [
+    for w in split("-", var.project_name) : substr(w, 0, 1) if w != ""
+  ]) : substr(var.project_name, 0, min(length(var.project_name), 8))
+
+  lattice_short_prefix = lower(replace("${local.short_project}-${var.environment}", "/--+/", "-"))
+
+  resource_gateway_name = length("${local.name_prefix}-rgw") <= 40 ? "${local.name_prefix}-rgw" : trimsuffix(substr("${local.lattice_short_prefix}-rgw", 0, 40), "-")
+
+  resource_configuration_names = {
+    for k, v in var.interface_endpoints : k => (
+      length("${local.name_prefix}-${k}-rc") <= 40
+      ? "${local.name_prefix}-${k}-rc"
+      : trimsuffix(substr("${local.lattice_short_prefix}-${k}-rc", 0, 40), "-")
+    )
+  }
 }
 
 # ==============================================================================
@@ -241,7 +258,7 @@ module "vpc_endpoints" {
 module "vpc_lattice_resource_gateway" {
   source = "./modules/vpc-lattice-resource-gateway"
 
-  name                   = "${local.name_prefix}-rgw"
+  name                   = local.resource_gateway_name
   vpc_id                 = module.shared_services_vpc.vpc_id
   subnet_ids             = module.shared_services_vpc.intra_subnets
   security_group_ids     = [module.resource_gateway_sg.id]
@@ -250,7 +267,7 @@ module "vpc_lattice_resource_gateway" {
 
   resource_configurations = {
     for k, v in var.interface_endpoints : k => {
-      name               = "${local.name_prefix}-${k}-rc"
+      name               = local.resource_configuration_names[k]
       type               = "SINGLE"
       protocol           = v.protocol
       port_ranges        = v.port_ranges

@@ -35,7 +35,15 @@ variable "shared_services_vpc" {
   default = {
     cidr                     = "10.0.0.0/16"
     endpoint_subnets         = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
-    resource_gateway_subnets = ["10.0.254.0/28", "10.0.254.16/28", "10.0.254.32/28"]
+    resource_gateway_subnets = ["10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"]
+  }
+
+  validation {
+    condition = alltrue([
+      for cidr in var.shared_services_vpc.resource_gateway_subnets :
+      tonumber(split("/", cidr)[1]) <= 27
+    ])
+    error_message = "Each resource_gateway_subnets CIDR must be /27 or larger (AWS reserves 5 IPs per subnet, and VPC Lattice Resource Gateway requires at least 16 usable IPv4 addresses per subnet)."
   }
 }
 

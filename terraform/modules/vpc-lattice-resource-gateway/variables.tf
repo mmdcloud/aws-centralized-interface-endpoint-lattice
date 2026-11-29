@@ -1,6 +1,11 @@
 variable "name" {
   type        = string
-  description = "Name of the VPC Lattice Resource Gateway"
+  description = "Name of the VPC Lattice Resource Gateway (3-40 lowercase alphanumeric characters or hyphens)"
+
+  validation {
+    condition     = length(var.name) >= 3 && length(var.name) <= 40 && can(regex("^[a-z0-9](-?[a-z0-9])*$", var.name))
+    error_message = "Resource Gateway name must be 3-40 characters, lowercase alphanumeric or single hyphens, starting and ending with a letter or digit."
+  }
 }
 
 variable "vpc_id" {
@@ -59,6 +64,14 @@ variable "resource_configurations" {
     }))
   }))
   description = "Map of VPC Lattice Resource Configurations backed by this Resource Gateway (e.g., DNS-based configurations targeting centralized Interface VPC Endpoints)"
+
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_configurations :
+      length(v.name) >= 3 && length(v.name) <= 40 && can(regex("^[a-z0-9](-?[a-z0-9])*$", v.name))
+    ])
+    error_message = "Each resource configuration name must be 3-40 characters, lowercase alphanumeric or single hyphens, starting and ending with a letter or digit."
+  }
 
   validation {
     condition = alltrue([

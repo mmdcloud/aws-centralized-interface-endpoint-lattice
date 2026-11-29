@@ -1,6 +1,11 @@
 variable "name" {
   type        = string
-  description = "Name of the Amazon VPC Lattice Service Network"
+  description = "Name of the Amazon VPC Lattice Service Network (3-63 lowercase alphanumeric characters or hyphens)"
+
+  validation {
+    condition     = length(var.name) >= 3 && length(var.name) <= 63 && can(regex("^[a-z0-9](-?[a-z0-9])*$", var.name))
+    error_message = "Service Network name must be 3-63 characters, lowercase alphanumeric or single hyphens, starting and ending with a letter or digit."
+  }
 }
 
 variable "auth_type" {
@@ -59,7 +64,6 @@ variable "service_network_endpoints" {
     subnet_ids                    = list(string)
     security_group_ids            = list(string)
     private_dns_enabled           = optional(bool, true)
-    dns_record_ip_type            = optional(string, "ipv4")
     private_dns_preference        = optional(string, "SPECIFIED_DOMAINS_ONLY")
     private_dns_specified_domains = optional(list(string), [])
   }))

@@ -123,7 +123,6 @@ resource "aws_vpc_endpoint" "service_network" {
   dynamic "dns_options" {
     for_each = each.value.private_dns_enabled ? [1] : []
     content {
-      dns_record_ip_type     = each.value.dns_record_ip_type
       private_dns_preference = each.value.private_dns_preference
       private_dns_specified_domains = contains(
         ["SPECIFIED_DOMAINS_ONLY", "VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS"],
