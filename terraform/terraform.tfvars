@@ -44,6 +44,27 @@ interface_endpoints = {
     protocol             = "TCP"
     verify_domain        = false
   }
+  ssm = {
+    service_name_suffix  = "ssm"
+    custom_domain_prefix = "ssm"
+    port_ranges          = ["443"]
+    protocol             = "TCP"
+    verify_domain        = false
+  }
+  ssmmessages = {
+    service_name_suffix  = "ssmmessages"
+    custom_domain_prefix = "ssmmessages"
+    port_ranges          = ["443"]
+    protocol             = "TCP"
+    verify_domain        = false
+  }
+  ec2messages = {
+    service_name_suffix  = "ec2messages"
+    custom_domain_prefix = "ec2messages"
+    port_ranges          = ["443"]
+    protocol             = "TCP"
+    verify_domain        = false
+  }
 }
 
 # VPC Lattice Resource Gateway & Service Network settings
@@ -59,7 +80,8 @@ ram_allow_external_principals = false
 organization_id               = null
 
 # Observability & Workloads
-enable_vpc_flow_logs      = true
-flow_logs_retention_days  = 30
-enable_workload_instances = true
-workload_instance_type    = "t3.micro"
+enable_vpc_flow_logs       = true
+flow_logs_retention_days   = 30
+enable_workload_instances  = true
+enable_ssm_session_manager = true
+workload_instance_type     = "t3.micro"

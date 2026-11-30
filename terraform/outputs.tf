@@ -63,8 +63,9 @@ output "consumer_workload_instances" {
   description = "Consumer VPC workload instance IDs and private IPs (if enabled)"
   value = {
     for k, v in module.consumer_workloads : k => {
-      id         = v.id
-      private_ip = v.private_ip
+      id                  = v.id
+      private_ip          = v.private_ip
+      ssm_session_command = var.enable_ssm_session_manager ? "aws ssm start-session --target ${v.id}" : null
     }
   }
 }

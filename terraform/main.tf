@@ -46,6 +46,18 @@ locals {
           "sqs:ListQueues"
         ]
       }
+      ssm = {
+        sid     = "AllowAuthorizedSSMOperations"
+        actions = ["ssm:*"]
+      }
+      ssmmessages = {
+        sid     = "AllowAuthorizedSSMMessagesOperations"
+        actions = ["ssmmessages:*"]
+      }
+      ec2messages = {
+        sid     = "AllowAuthorizedEC2MessagesOperations"
+        actions = ["ec2messages:*"]
+      }
       } : k => (
       var.organization_id != null
       ? jsonencode({
@@ -436,6 +448,13 @@ resource "aws_iam_role_policy" "workload_services" {
       }
     ]
   })
+}
+
+resource "aws_iam_role_policy_attachment" "workload_ssm" {
+  count = var.enable_workload_instances && var.enable_ssm_session_manager ? 1 : 0
+
+  role       = aws_iam_role.workload[0].name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 resource "aws_iam_instance_profile" "workload" {

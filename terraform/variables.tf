@@ -115,6 +115,27 @@ variable "interface_endpoints" {
       protocol             = "TCP"
       verify_domain        = false
     }
+    ssm = {
+      service_name_suffix  = "ssm"
+      custom_domain_prefix = "ssm"
+      port_ranges          = ["443"]
+      protocol             = "TCP"
+      verify_domain        = false
+    }
+    ssmmessages = {
+      service_name_suffix  = "ssmmessages"
+      custom_domain_prefix = "ssmmessages"
+      port_ranges          = ["443"]
+      protocol             = "TCP"
+      verify_domain        = false
+    }
+    ec2messages = {
+      service_name_suffix  = "ec2messages"
+      custom_domain_prefix = "ec2messages"
+      port_ranges          = ["443"]
+      protocol             = "TCP"
+      verify_domain        = false
+    }
   }
 }
 
@@ -218,6 +239,12 @@ variable "workload_instance_type" {
   type        = string
   description = "EC2 instance type for Consumer VPC workload instances"
   default     = "t3.micro"
+}
+
+variable "enable_ssm_session_manager" {
+  type        = bool
+  description = "Attach AmazonSSMManagedInstanceCore to consumer workload instances for AWS Systems Manager Session Manager access via centralized SSM endpoints"
+  default     = true
 }
 
 variable "tags" {
